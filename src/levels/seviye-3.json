@@ -1,0 +1,93 @@
+{
+  "id": 3,
+  "slug": "github",
+  "title": "GitHub",
+  "subtitle": "Yerel ve uzak depo ilişkisi, clone, push, fetch ve pull",
+  "logicTitle": "Yerel ve uzak depo iki ayrı kopyadır",
+  "logicExplanation": "Bilgisayarındaki depo ile GitHub’daki depo (`origin`) birbirinden bağımsız iki kopyadır; kendi kendine senkronize olmazlar. `git push` yerel commit’lerini GitHub’a gönderir. `git fetch` GitHub’daki yenilikleri yalnızca indirir ama çalışma dalınla birleştirmez; `git pull` ise `fetch` + `merge` işlemini tek adımda yapar.",
+  "diagramId": "local-remote",
+  "commands": [
+    {
+      "command": "git clone <repo-url>",
+      "whatItDoes": "GitHub’daki uzak depoyu tüm geçmişiyle birlikte bilgisayarına kopyalar.",
+      "whyItWorks": "Hem dosyaları indirir hem de uzak depo adresini otomatik olarak `origin` adıyla kaydeder.",
+      "copyable": "git clone https://github.com/{{PRACTICE_REPO}}.git"
+    },
+    {
+      "command": "git remote -v",
+      "whatItDoes": "Yerel deponun bağlı olduğu uzak depo takma adlarını (ör. `origin`) ve URL’lerini listeler.",
+      "whyItWorks": "Kodunu yanlış repoya göndermemek için `origin` adresinin gerçekten pratik repoyu gösterdiğini doğrulamanı sağlar.",
+      "copyable": "git remote -v"
+    },
+    {
+      "command": "git push -u origin <dal-adi>",
+      "whatItDoes": "Yerel dalındaki commit’leri GitHub’daki `origin` deposuna gönderir ve takip bağlantısı (`-u`) kurar.",
+      "whyItWorks": "İlk push’ta `-u` verdiğinde sonraki gönderimlerde yalnızca `git push` yazman yeterli olur.",
+      "copyable": "git push -u origin feature/CU-000-deneme"
+    },
+    {
+      "command": "git fetch",
+      "whatItDoes": "Uzak depodaki yeni commit ve dalları indirir ama şu an çalıştığın dosyaları değiştirmez.",
+      "whyItWorks": "Kendi kodunla birleştirmeden önce ekip arkadaşlarının ne değiştirdiğini güvenle incelemeni sağlar.",
+      "copyable": "git fetch origin"
+    },
+    {
+      "command": "git pull",
+      "whatItDoes": "Uzak depodaki güncellemeleri indirir ve hemen bulunduğun dalla birleştirir (`fetch` + `merge`).",
+      "whyItWorks": "Çalışmaya başlamadan önce yerel dalını uzak depoyla hızla güncel tutmanı sağlar.",
+      "copyable": "git pull origin {{BASE_BRANCH}}"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "l3-clone-remote",
+      "type": "paste",
+      "title": "Pratik repoyu klonla ve `origin` bağlantısını doğrula",
+      "description": "Oyun için ayrılmış pratik repoyu (`{{PRACTICE_REPO}}`) bilgisayarına klonla, klonlanan klasörün içine gir ve `git remote -v` çıktısını yapıştır.",
+      "commandToRun": "git clone https://github.com/{{PRACTICE_REPO}}.git\ncd <repo-klasoru>\ngit remote -v",
+      "validatorId": "git-remote-v",
+      "placeholder": "Örnek:\norigin  https://github.com/{{PRACTICE_REPO}}.git (fetch)\norigin  https://github.com/{{PRACTICE_REPO}}.git (push)",
+      "hint": "`git clone` çalıştırdıktan sonra yeni oluşan klasörün içine `cd` ile girmeyi unutma; aksi halde `git remote -v` depo bulunamadı hatası verir.",
+      "solution": "Klonlanan klasörün içinde `git remote -v` çalıştırıp `origin` ile başlayan ve `github.com` içeren satırları yapıştır."
+    },
+    {
+      "id": "l3-push-branch",
+      "type": "github",
+      "title": "Görev dalını pratik repoya push et",
+      "description": "Klonladığın pratik repoda `feature/CU-<kimlik>-<kisa-ad>` kuralına uygun bir dal aç, içine küçük bir değişiklikle commit at ve `git push -u origin <dal-adi>` ile pratik repoya gönder. Ardından GitHub kullanıcı adını yazıp kontrol et.",
+      "commandToRun": "git switch -c feature/CU-001-merhaba\ngit push -u origin feature/CU-001-merhaba",
+      "checkType": "branch",
+      "branchPattern": "^feature/CU-[A-Za-z0-9]+-[a-z0-9-]+$",
+      "hint": "Dal adını `feature/CU-001-adiniz` gibi seçip önce commit at, sonra `git push -u origin <dal-adi>` çalıştır.",
+      "solution": "`git switch -c feature/CU-001-deneme`, ardından bir dosya değiştirip `git add .` ve `git commit -m \"feat: deneme dosyasi eklendi\"` yap, son olarak `git push -u origin feature/CU-001-deneme` ile gönder."
+    },
+    {
+      "id": "l3-quiz-fetch-pull",
+      "type": "quiz",
+      "title": "Quiz: `git fetch` ile `git pull` farkı nedir?",
+      "description": "İki komut arasındaki temel farkı doğru tanımlayan seçeneği işaretle.",
+      "question": "`git fetch` ile `git pull` arasındaki temel fark nedir?",
+      "options": [
+        "`fetch` yerel commit’leri GitHub’a gönderir, `pull` ise indirir",
+        "`fetch` uzaktaki yenilikleri indirir ama birleştirmez; `pull` ise indirip aktif dalla birleştirir (`fetch` + `merge`)",
+        "`pull` yalnızca yeni dalları listeler, dosyaları hiç güncellemez",
+        "İkisi birebir aynı işi yapar, yalnızca eski ve yeni adlarıdır"
+      ],
+      "correctIndex": 1,
+      "wrongFeedback": [
+        "Commit’leri GitHub’a gönderen komut `git push`’tur; hem `fetch` hem `pull` uzaktan veri alır.",
+        "",
+        "Tam tersi: `pull` indirmenin yanında mevcut çalışma dalına birleştirme (merge) de yapar.",
+        "Aynı değillerdir; `fetch` çalışma dizinine dokunmazken `pull` birleştirme adımını da çalıştırır."
+      ],
+      "explanation": "Doğru! `git fetch` değişiklikleri güvenli biçimde indirip kenarda tutar; `git pull` ise `git fetch` + `git merge` adımlarını birlikte uygular.",
+      "hint": "Hangisi çalışma dalındaki dosyaları hemen değiştirir, hangisi sadece uzaktaki bilgiyi indirir?",
+      "solution": "Doğru şık: \"`fetch` uzaktaki yenilikleri indirir ama birleştirmez; `pull` ise indirip aktif dalla birleştirir (`fetch` + `merge`)\"."
+    }
+  ],
+  "summaryPoints": [
+    "Yerel depo ve GitHub’daki uzak depo (`origin`) iki ayrı kopyadır; `push` ve `fetch`/`pull` ile haberleşirler.",
+    "`git clone` depoyu indirir ve `origin` bağlantısını kurar; `git remote -v` bu bağlantıyı gösterir.",
+    "`git fetch` yalnızca indirir, `git pull` ise `fetch` + `merge` işlemini tek adımda yapar."
+  ]
+}

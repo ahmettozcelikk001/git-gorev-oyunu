@@ -1,0 +1,95 @@
+{
+  "id": 4,
+  "slug": "pr-akisi",
+  "title": "PR Akışı",
+  "subtitle": "Ekip kuralları, korunan dal ve squash merge",
+  "logicTitle": "`{{BASE_BRANCH}}` her zaman çalışır kalmalıdır",
+  "logicExplanation": "Ekip ortamında kimse doğrudan `{{BASE_BRANCH}}` dalına push yapmaz. Her görev kendi küçük dalında geliştirilir, Pull Request (PR) ile ekipçe incelenir ve onaylandıktan sonra squash merge ile tek bir temiz commit olarak `{{BASE_BRANCH}}` dalına alınır.",
+  "diagramId": "pr-flow",
+  "rules": [
+    "Dal adı: `feature/CU-xxx-kisa-ad` (ör. `feature/CU-104-profil-karti`)",
+    "Commit mesajı: `feat: açıklama` — tür İngilizce (`feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `ci`), açıklama Türkçe, küçük harfle başlar ve sonunda nokta olmaz",
+    "Bir PR yalnızca bir görevi kapsar",
+    "Merge öncesi en az 1 ekip onayı ve yeşil CI kontrolü gerekir",
+    "Squash merge yetkisi yalnızca Tech Lead’dedir"
+  ],
+  "commands": [
+    {
+      "command": "git push origin {{BASE_BRANCH}}",
+      "whatItDoes": "Yerel `{{BASE_BRANCH}}` dalındaki commit’i doğrudan uzak `{{BASE_BRANCH}}` dalına göndermeyi dener.",
+      "whyItWorks": "Korumalı dal kuralı devredeyse GitHub bu isteği reddeder (`GH006` / `GH013`); böylece incelemesiz kod ana hatta karışmaz.",
+      "copyable": "git push origin {{BASE_BRANCH}}"
+    },
+    {
+      "command": "git switch -c feature/CU-<id>-<ad>",
+      "whatItDoes": "Ekip adlandırma kuralına uygun yeni bir görev dalı açar.",
+      "whyItWorks": "Hangi dalın hangi ClickUp görevine ait olduğunu herkes ilk bakışta anlar.",
+      "copyable": "git switch -c feature/CU-101-pr-deneme"
+    },
+    {
+      "command": "git commit -m \"feat: <türkçe açıklama>\"",
+      "whatItDoes": "Ekip mesaj kuralına uygun anlamlı bir commit oluşturur.",
+      "whyItWorks": "Standart tür ön ekleri (`feat:`, `fix:`, `docs:`) geçmişi taranabilir kılar ve sürüm notlarını kolaylaştırır.",
+      "copyable": "git commit -m \"feat: profil karti eklendi\""
+    },
+    {
+      "command": "git push -u origin feature/CU-<id>-<ad>",
+      "whatItDoes": "Görev dalını pratik repoya gönderir; ardından GitHub arayüzünden hedef dalı `{{BASE_BRANCH}}` olan PR açılır.",
+      "whyItWorks": "Değişikliklerin merge edilmeden önce ekip arkadaşların tarafından satır satır incelenmesini sağlar.",
+      "copyable": "git push -u origin feature/CU-101-pr-deneme"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "l4-rejected-direct-push",
+      "type": "paste",
+      "title": "`{{BASE_BRANCH}}` dalına doğrudan push dene (reddini gör)",
+      "description": "Pratik repoda (`{{PRACTICE_REPO}}`) `{{BASE_BRANCH}}` dalındayken küçük bir yerel commit at ve `git push origin {{BASE_BRANCH}}` dene. GitHub’ın korumalı dal kuralı nedeniyle döndürdüğü hata çıktısını buraya yapıştır. (Deneme sonrası `git reset --hard origin/{{BASE_BRANCH}}` ile yerel ana dalını temizleyebilirsin.)",
+      "commandToRun": "git switch {{BASE_BRANCH}}\necho deneme >> deneme.txt\ngit add deneme.txt\ngit commit -m \"chore: koruma testi\"\ngit push origin {{BASE_BRANCH}}",
+      "validatorId": "rejected-push",
+      "placeholder": "Örnek:\nremote: error: GH006: Protected branch update failed for refs/heads/main.\n! [remote rejected] main -> main (protected branch hook declined)",
+      "hint": "Korumalı dal kuralı aktif olan pratik repoda `git push origin {{BASE_BRANCH}}` çalıştırdığında `GH006`, `GH013`, `protected branch` veya `rule violations` içeren bir hata satırı göreceksin.",
+      "solution": "GitHub’ın döndürdüğü reddetme çıktısının tamamını (`remote: error: GH006...` veya `GH013...`) kopyalayıp yapıştır."
+    },
+    {
+      "id": "l4-open-compliant-pr",
+      "type": "github",
+      "title": "Kurala uygun dal, commit ve PR aç",
+      "description": "Pratik repoda (`{{PRACTICE_REPO}}`) `feature/CU-xxx-kisa-ad` biçiminde bir dal aç, kurala uygun bir commit at (`feat: ...`, küçük harfle başlar, sonda nokta yok), dalı push et ve GitHub üzerinden `{{BASE_BRANCH}}` hedefine Pull Request aç. Ardından GitHub kullanıcı adınla doğrula.",
+      "commandToRun": "git switch {{BASE_BRANCH}}\ngit reset --hard origin/{{BASE_BRANCH}}\ngit switch -c feature/CU-101-ilk-pr\necho merhaba > katki.txt\ngit add katki.txt\ngit commit -m \"feat: ilk pr deneme dosyasi eklendi\"\ngit push -u origin feature/CU-101-ilk-pr",
+      "checkType": "pr",
+      "branchPattern": "^feature/CU-[A-Za-z0-9]+-[a-z0-9-]+$",
+      "hint": "Push işleminden sonra GitHub’da pratik repoyu açıp \"Compare & pull request\" düğmesiyle `{{BASE_BRANCH}}` dalına PR açmayı unutma.",
+      "solution": "Dal adı `feature/CU-<kimlik>-<kisa-ad>`, commit mesajı `feat: ...` (küçük harfle başlayan, noktasız) olmalı ve pratik repoda bu daldan açılmış bir PR bulunmalıdır."
+    },
+    {
+      "id": "l4-quiz-squash-merge",
+      "type": "quiz",
+      "title": "Quiz: Neden squash merge kullanıyoruz?",
+      "description": "Ekibimizin PR birleştirme stratejisinin mantığını seç.",
+      "question": "PR onaylandıktan sonra `{{BASE_BRANCH}}` dalına neden **squash merge** ile birleştirme yapılır?",
+      "options": [
+        "Görev dalındaki tüm dağınık ara commit’leri tek, temiz ve anlaşılır bir commit halinde ana dala eklemek için",
+        "Kod incelemesi (code review) adımını atlamak ve CI testlerini kapatmak için",
+        "Dosya boyutunu sıkıştırıp diski küçültmek için",
+        "Git geçmişindeki eski tüm commit’leri tamamen silmek için"
+      ],
+      "correctIndex": 0,
+      "wrongFeedback": [
+        "",
+        "Squash merge inceleme ve CI gereksinimlerini kaldırmaz; yalnızca onaylı PR’ın ana dala nasıl işleneceğini belirler.",
+        "\"Squash\" dosya sıkıştırma değil, birden çok commit’i tek bir commit altında toplama anlamına gelir.",
+        "Ana daldaki önceki geçmiş korunur; yalnızca ilgili PR’ın commit’leri tek commit olarak birleştirilir."
+      ],
+      "explanation": "Doğru! Squash merge, görev boyunca atılan \"typo düzeltildi\", \"deneme 2\" gibi ara commit’leri tek temiz commit olarak `{{BASE_BRANCH}}` geçmişine ekler; gerekirse geri almak (`git revert`) de çok kolaylaşır.",
+      "hint": "Bir görev dalında 8 küçük deneme commit’i olduğunu ve bunun ana dal geçmişinde nasıl görüneceğini düşün.",
+      "solution": "Doğru şık: \"Görev dalındaki tüm dağınık ara commit’leri tek, temiz ve anlaşılır bir commit halinde ana dala eklemek için\"."
+    }
+  ],
+  "summaryPoints": [
+    "`{{BASE_BRANCH}}` korumalıdır; doğrudan push reddedilir, tüm değişiklikler PR ile gelir.",
+    "Dal adı `feature/CU-xxx-kisa-ad`, commit mesajı `tür: küçük harfle türkçe açıklama` (sonda nokta yok) kuralına uyar.",
+    "Her PR bir görevdir; en az 1 onay + yeşil CI sonrası Tech Lead squash merge ile birleştirir."
+  ],
+  "badgeId": "first-pr"
+}

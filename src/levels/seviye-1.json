@@ -1,0 +1,103 @@
+{
+  "id": 1,
+  "slug": "commit",
+  "title": "Commit",
+  "subtitle": "Üç alan mantığı, ilk depo ve kalıcı kayıtlar",
+  "logicTitle": "Git üç alanla çalışır: çalışma dizini → staging → depo",
+  "logicExplanation": "Bir dosyayı düzenlediğinde değişiklik önce yalnızca çalışma dizinindedir. `git add` hazır olan değişiklikleri staging (hazırlık) alanına alır; `git commit` ise staging’deki bu paketin kalıcı fotoğrafını yerel depoya kaydeder. Bu iki adımlı yapı sayesinde yarım kalan işleri dışarıda bırakıp yalnızca anlamlı değişiklikleri birlikte kaydedebilirsin.",
+  "diagramId": "three-areas",
+  "commands": [
+    {
+      "command": "git --version",
+      "whatItDoes": "Bilgisayarında kurulu olan Git sürümünü ekrana yazdırır.",
+      "whyItWorks": "Komutların çalışmaya hazır olduğunu ve Git’in PATH üzerinde doğru kurulduğunu doğrular.",
+      "copyable": "git --version"
+    },
+    {
+      "command": "git init",
+      "whatItDoes": "Bulunduğun boş klasörde gizli `.git` klasörü oluşturarak yeni bir yerel depo başlatır.",
+      "whyItWorks": "Git bir klasörü kendiliğinden takip etmez; sürüm geçmişini saklayacağı `.git` veritabanını bu komutla kurar.",
+      "copyable": "git init"
+    },
+    {
+      "command": "git status",
+      "whatItDoes": "Hangi dosyaların değiştiğini, hangilerinin staging’de olduğunu ve aktif dalı gösterir.",
+      "whyItWorks": "Commit atmadan önce neyi kaydetmek üzere olduğunu gözünle görmeni sağlar; en sık kullanacağın rehber komuttur.",
+      "copyable": "git status"
+    },
+    {
+      "command": "git add <dosya>",
+      "whatItDoes": "Seçtiğin dosyanın güncel halini bir sonraki commit için staging (hazırlık) alanına koyar.",
+      "whyItWorks": "Çalışma dizinindeki her değişikliği körü körüne kaydetmek yerine, hangi değişikliklerin aynı commit’e gireceğini seçmeni sağlar.",
+      "copyable": "git add notlar.txt"
+    },
+    {
+      "command": "git commit -m \"<mesaj>\"",
+      "whatItDoes": "Staging alanındaki değişikliklerin kalıcı bir fotoğrafını (commit) yerel depoya kaydeder.",
+      "whyItWorks": "Her commit benzersiz bir hash kimliği alır; geçmişte istediğin ana güvenle geri dönebilirsin.",
+      "copyable": "git commit -m \"ilk not dosyasi eklendi\""
+    },
+    {
+      "command": "git log --oneline",
+      "whatItDoes": "Geçmişteki commit’leri her satırda kısa hash ve mesaj olacak şekilde özetler.",
+      "whyItWorks": "Uzun tarihçe çıktısı yerine projenin hikayesini tek bakışta okumanı sağlar.",
+      "copyable": "git log --oneline"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "l1-git-version",
+      "type": "paste",
+      "title": "Git kurulumunu doğrula",
+      "description": "Bilgisayarında Git kurulu değilse git-scm.com adresinden kur. Ardından terminalde `git --version` komutunu çalıştırıp çıktıyı yapıştır.",
+      "commandToRun": "git --version",
+      "validatorId": "git-version",
+      "placeholder": "Örnek: git version 2.47.0.windows.1",
+      "hint": "Windows’ta PowerShell veya Git Bash, macOS/Linux’ta Terminal açıp `git --version` yaz. Komutun kendisini değil, dönen `git version ...` satırını yapıştır.",
+      "solution": "Terminal çıktısında `git version 2.xx.x` benzeri bir satır görmelisin. Git bulunamadı hatası alıyorsan Git’i kurduktan sonra terminali kapatıp yeniden aç."
+    },
+    {
+      "id": "l1-init-two-commits",
+      "type": "paste",
+      "title": "Boş klasörde depo aç ve 2 commit at",
+      "description": "Bilgisayarında yeni ve boş bir klasör aç. İçinde `git init` çalıştır, bir dosya oluşturup ilk commit’ini at, ardından dosyayı düzenleyip (veya ikinci bir dosya ekleyip) ikinci commit’ini at. Son olarak `git log --oneline` çıktısını yapıştır.",
+      "commandToRun": "mkdir git-pratik\ncd git-pratik\ngit init\necho merhaba > not.txt\ngit add not.txt\ngit commit -m \"ilk dosya eklendi\"\necho ikinci-satir >> not.txt\ngit add not.txt\ngit commit -m \"ikinci satir eklendi\"\ngit log --oneline",
+      "validatorId": "git-log-oneline",
+      "validatorParams": {
+        "minLines": 2
+      },
+      "placeholder": "Örnek:\n9f8e7d6 ikinci satir eklendi\n1a2b3c4 ilk dosya eklendi",
+      "hint": "İlk kez commit atarken Git ad ve e-posta sorarsa `git config --global user.name \"Adın\"` ve `git config --global user.email \"mail@ornek.com\"` çalıştırıp tekrar dene.",
+      "solution": "Sırasıyla `git init`, dosya oluşturma, `git add .`, `git commit -m \"ilk commit\"`, dosyada yeni değişiklik, `git add .`, `git commit -m \"ikinci commit\"` ve ardından `git log --oneline` çalıştırıp en az 2 satırlık çıktıyı yapıştır."
+    },
+    {
+      "id": "l1-quiz-git-add",
+      "type": "quiz",
+      "title": "Quiz: `git add` ne yapar?",
+      "description": "Üç alan mantığına göre `git add` komutunun görevini seç.",
+      "question": "`git add` komutu çalıştırıldığında değişiklikler tam olarak nereye gider?",
+      "options": [
+        "Doğrudan GitHub’daki uzak depoya yüklenir",
+        "Kalıcı commit olarak yerel depo geçmişine yazılır",
+        "Bir sonraki commit’e dahil edilmek üzere staging (hazırlık) alanına alınır",
+        "Çalışma dizinindeki eski dosyaların yedeğini siler"
+      ],
+      "correctIndex": 2,
+      "wrongFeedback": [
+        "`git add` yalnızca bilgisayarında çalışır; GitHub’a gönderen komut `git push`’tur.",
+        "Kalıcı commit oluşturan komut `git commit`’tir; `git add` ondan önceki hazırlık adımıdır.",
+        "",
+        "`git add` dosya silmez; seçilen değişiklikleri staging alanına hazırlar."
+      ],
+      "explanation": "Doğru! `git add` değişiklikleri staging (hazırlık) alanına koyar; kalıcı fotoğrafı çeken adım ise `git commit`’tir.",
+      "hint": "Çalışma dizini ile yerel depo arasındaki orta alanı hatırla.",
+      "solution": "Doğru şık: \"Bir sonraki commit’e dahil edilmek üzere staging (hazırlık) alanına alınır\"."
+    }
+  ],
+  "summaryPoints": [
+    "Git üç alanla çalışır: çalışma dizini → staging → yerel depo.",
+    "`git add` değişiklikleri staging alanına hazırlar; `git commit` bu paketi kalıcı geçmişe kaydeder.",
+    "`git status` mevcut durumu, `git log --oneline` commit tarihçesini hızlıca gösterir."
+  ],
+  "badgeId": "first-commit"
+}

@@ -1,0 +1,157 @@
+{
+  "id": 6,
+  "slug": "kurtarma",
+  "title": "Kurtarma",
+  "subtitle": "Geri alma araçları ve gizli dosya kazaları",
+  "logicTitle": "Geçmişi değiştirmek ile geçmişe eklemek arasındaki fark",
+  "logicExplanation": "Git’te hata yapmak korkutucu değildir; önemli olan değişikliğin henüz **push edilip edilmediğidir**. Yalnızca kendi bilgisayarında olan (push edilmemiş) işler için `restore`, `stash`, `--amend` veya `reset` kullanabilirsin. Uzak depoya push edilmiş commit’ler için ise geçmişi silmek yerine tersini yapan yeni bir commit ekleyen `git revert` kullanılır.",
+  "diagramId": "recovery-flow",
+  "commands": [
+    {
+      "command": "git restore <dosya>",
+      "whatItDoes": "Çalışma dizininde henüz commit’lenmemiş değişiklikleri son commit’teki haline geri döndürür.",
+      "whyItWorks": "Yanlışlıkla bozduğun bir dosyayı tek komutla temiz başlangıcına çekmeni sağlar (dikkat: kaydedilmemiş değişiklik gider).",
+      "copyable": "git restore not.txt"
+    },
+    {
+      "command": "git restore --staged <dosya>",
+      "whatItDoes": "`git add` ile staging’e aldığın dosyayı staging’den çıkarır ama dosyadaki değişikliklerini silmez.",
+      "whyItWorks": "Yanlışlıkla staging’e eklediğin bir dosyayı emeğini kaybetmeden geri çekmeni sağlar.",
+      "copyable": "git restore --staged not.txt"
+    },
+    {
+      "command": "git stash / git stash pop",
+      "whatItDoes": "`stash` yarım kalan değişiklikleri geçici rafa kaldırır; `stash pop` raftan geri çıkarıp uygular.",
+      "whyItWorks": "Henüz commit atmaya hazır değilken acilen başka bir dala geçmen gerektiğinde işini güvenle saklar.",
+      "copyable": "git stash\ngit stash pop"
+    },
+    {
+      "command": "git commit --amend -m \"<yeni mesaj>\"",
+      "whatItDoes": "Henüz push edilmemiş son commit’in mesajını (veya staging’deki ek değişikliklerini) günceller.",
+      "whyItWorks": "Küçük bir yazım hatası için gereksiz ikinci commit atmak yerine son yerel commit’i düzeltir.",
+      "copyable": "git commit --amend -m \"feat: mesaj duzeltildi\""
+    },
+    {
+      "command": "git reset --soft HEAD~1",
+      "whatItDoes": "Son yerel commit’i geri alır ama yapılan tüm değişiklikleri staging alanında korur.",
+      "whyItWorks": "Yanlış dala veya erken attığın commit’i kodunu kaybetmeden yeniden düzenlemeni sağlar.",
+      "copyable": "git reset --soft HEAD~1"
+    },
+    {
+      "command": "git revert <commit>",
+      "whatItDoes": "Belirtilen commit’in yaptığı değişikliklerin tam tersini uygulayan yeni bir commit oluşturur.",
+      "whyItWorks": "Paylaşılan (push edilmiş) geçmişi yeniden yazmadan güvenli şekilde hatayı geri alır.",
+      "copyable": "git revert HEAD --no-edit"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "l6-restore-working-tree",
+      "type": "paste",
+      "title": "`git restore`: Çalışma dizinindeki değişikliği geri al",
+      "description": "Yerel pratik deponda takip edilen bir dosyada küçük bir değişiklik yap, sonra `git restore <dosya>` ile geri al ve `git status` çıktısını yapıştır.",
+      "commandToRun": "echo hatali-satir >> not.txt\ngit restore not.txt\ngit status",
+      "validatorId": "git-status",
+      "validatorParams": {
+        "expectedState": "clean"
+      },
+      "placeholder": "Örnek:\nOn branch main\nnothing to commit, working tree clean",
+      "hint": "`git restore <dosya>` sonrası çalışma dizininin tamamen temiz (`nothing to commit, working tree clean`) olması gerekir.",
+      "solution": "Takip edilen bir dosyayı değiştirip `git restore <dosya>` çalıştır, ardından `git status` çıktısını yapıştır."
+    },
+    {
+      "id": "l6-restore-staged",
+      "type": "paste",
+      "title": "`git restore --staged`: Dosyayı staging’den geri çek",
+      "description": "Bir dosyayı değiştirip `git add <dosya>` ile staging’e al. Sonra `git restore --staged <dosya>` çalıştırıp dosyanın değişiklikleri silinmeden staging’den çıktığını `git status` çıktısıyla göster.",
+      "commandToRun": "echo deneme-satir >> not.txt\ngit add not.txt\ngit restore --staged not.txt\ngit status",
+      "validatorId": "git-status",
+      "validatorParams": {
+        "expectedState": "unstaged"
+      },
+      "placeholder": "Örnek:\nOn branch main\nChanges not staged for commit:\n  modified:   not.txt",
+      "hint": "Çıktıda `Changes to be committed` olmamalı, `Changes not staged for commit` (veya `Untracked files`) görünmelidir.",
+      "solution": "`git add <dosya>` ardından `git restore --staged <dosya>` ve `git status` çalıştırıp çıktıyı yapıştır."
+    },
+    {
+      "id": "l6-stash-pop",
+      "type": "paste",
+      "title": "`git stash` / `git stash pop`: Değişikliği rafa kaldır ve geri al",
+      "description": "Çalışma dizinindeki kaydedilmemiş değişikliğini `git stash` ile rafa kaldır, ardından `git stash pop` ile geri al ve `git stash pop` çıktısını yapıştır.",
+      "commandToRun": "git stash\ngit stash pop",
+      "validatorId": "git-stash-pop",
+      "placeholder": "Örnek:\nOn branch main\nChanges not staged for commit:\n  modified:   not.txt\nDropped refs/stash@{0} (a1b2c3d...)",
+      "hint": "Yeni oluşturulmuş ve hiç `git add` yapılmamış (untracked) dosyalar varsayılan `git stash` kapsamına girmez; takip edilen bir dosyayı değiştirip `git stash` sonra `git stash pop` çalıştır.",
+      "solution": "Takip edilen bir dosyada değişiklik varken `git stash` ve hemen ardından `git stash pop` çalıştır; `Dropped refs/stash@{0}` satırını içeren çıktıyı yapıştır."
+    },
+    {
+      "id": "l6-commit-amend",
+      "type": "paste",
+      "title": "`git commit --amend`: Son yerel commit mesajını düzelt",
+      "description": "Yerel deponda kurala uymayan bir mesajla commit at (ör. `git commit -m \"Deneme.\"`), sonra push etmeden `git commit --amend -m \"feat: ...\"` ile ekip kuralına uygun hale getir ve `git log -1 --oneline` çıktısını yapıştır.",
+      "commandToRun": "git add .\ngit commit -m \"Deneme.\"\ngit commit --amend -m \"feat: kurtarma notu eklendi\"\ngit log -1 --oneline",
+      "validatorId": "git-log-oneline",
+      "validatorParams": {
+        "minLines": 1,
+        "enforceConvention": true
+      },
+      "placeholder": "Örnek:\n4e5f6a7 (HEAD -> main) feat: kurtarma notu eklendi",
+      "hint": "Düzeltilmiş mesaj `feat|fix|chore|docs|test|refactor|ci: ` ile başlamalı, açıklama küçük harfle başlamalı ve sonda nokta olmamalı.",
+      "solution": "`git commit --amend -m \"feat: aciklama duzeltildi\"` sonrası `git log -1 --oneline` çıktısını yapıştır."
+    },
+    {
+      "id": "l6-reset-soft",
+      "type": "paste",
+      "title": "`git reset --soft HEAD~1`: Son commit’i geri al, değişiklikleri koru",
+      "description": "Az önce attığın yerel commit’i `git reset --soft HEAD~1` ile geri al ve değişikliklerin hâlâ staging alanında (`Changes to be committed`) durduğunu `git status` çıktısıyla doğrula.",
+      "commandToRun": "git reset --soft HEAD~1\ngit status",
+      "validatorId": "git-status",
+      "validatorParams": {
+        "expectedState": "staged"
+      },
+      "placeholder": "Örnek:\nOn branch main\nChanges to be committed:\n  modified:   not.txt",
+      "hint": "`--soft` seçeneği commit’i geri alır ama dosyalarına dokunmaz ve değişiklikleri staging’de tutar; `git status` içinde `Changes to be committed` görmelisin.",
+      "solution": "`git reset --soft HEAD~1` ardından `git status` çalıştırıp `Changes to be committed` bölümünü içeren çıktıyı yapıştır."
+    },
+    {
+      "id": "l6-revert",
+      "type": "paste",
+      "title": "`git revert`: Geçmişi silmeden güvenli geri alma",
+      "description": "Staging’deki değişikliğini tekrar commit’le, ardından `git revert HEAD --no-edit` çalıştırarak bu commit’in tersini uygulayan yeni bir commit oluştur. `git log --oneline -n 3` çıktısını yapıştır.",
+      "commandToRun": "git commit -m \"feat: geri alinacak degisiklik\"\ngit revert HEAD --no-edit\ngit log --oneline -n 3",
+      "validatorId": "git-revert-log",
+      "placeholder": "Örnek:\n8b9c0d1 (HEAD -> main) Revert \"feat: geri alinacak degisiklik\"\n4e5f6a7 feat: geri alinacak degisiklik",
+      "hint": "`git revert HEAD --no-edit` yeni bir `Revert \"...\"` commit’i oluşturur; eski commit de geçmişte kalır.",
+      "solution": "En az 2 satırlık ve içinde `Revert` commit’i bulunan `git log --oneline` çıktısını yapıştır."
+    },
+    {
+      "id": "l6-quiz-env-leak",
+      "type": "quiz",
+      "title": "Özel Görev (Quiz): `.env` dosyasını yanlışlıkla commit’ledin!",
+      "description": "API anahtarı veya şifre içeren `.env` dosyasını yanlışlıkla commit’leyip push ettiğinde ne yapmalısın?",
+      "question": "Gizli anahtarlar içeren `.env` dosyasını yanlışlıkla commit’leyip GitHub’a push ettin. En doğru ve güvenli ekip aksiyonu hangisidir?",
+      "options": [
+        "`.env` dosyasını `.gitignore` içine ekleyip yeni bir commit atmak yeterlidir; kimse artık göremez",
+        "`.gitignore` eklemek tek başına yetmez çünkü değer Git geçmişinde kalır; hemen DevOps’a haber verilir ve sızan tüm anahtarlar yenilenir (rotate edilir)",
+        "Dosyayı çalışma dizininden silip `git commit` atmak sızan şifreyi geçmişten tamamen yok eder",
+        "Repo zaten public olduğu için hiçbir şey yapmaya gerek yoktur"
+      ],
+      "correctIndex": 1,
+      "wrongFeedback": [
+        "`.gitignore` yalnızca gelecekteki takipsiz dosyaları etkiler; daha önce commit’lenmiş `.env` değeri geçmişte herkesin erişimine açık kalır.",
+        "",
+        "Dosyayı silen yeni bir commit atsan bile önceki commit’in içeriği Git geçmişinde durmaya devam eder.",
+        "Public repoya giren bir anahtar saniyeler içinde otomatik botlarca taranabilir; anahtar mutlaka iptal edilip yenilenmelidir."
+      ],
+      "explanation": "Doğru! `.env` bir kez commit’lenip push edildiğinde yalnızca `.gitignore` eklemek veya dosyayı silmek yetmez; değer geçmişte kalır. Ekip kuralı: derhal DevOps’a haber verilir ve sızan tüm gizli anahtarlar yenilenir.",
+      "hint": "Git geçmişi eski commit’lerin fotoğraflarını saklar; `.gitignore` geçmişi silebilir mi?",
+      "solution": "Doğru şık: \"`.gitignore` eklemek tek başına yetmez çünkü değer Git geçmişinde kalır; hemen DevOps’a haber verilir ve sızan tüm anahtarlar yenilenir (rotate edilir)\"."
+    }
+  ],
+  "summaryPoints": [
+    "Push edilmemiş yerel hatalarda `restore`, `stash`, `--amend` ve `reset --soft` güvenle kullanılır.",
+    "Push edilmiş paylaşılan geçmişte geçmişi bozmadan ters commit ekleyen `git revert` tercih edilir.",
+    "`.env` gibi gizli bilgiler commit’lendiyse `.gitignore` yetmez; DevOps’a haber verilir ve anahtarlar yenilenir."
+  ],
+  "badgeId": "recovery-master"
+}

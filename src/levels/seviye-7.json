@@ -1,0 +1,92 @@
+{
+  "id": 7,
+  "slug": "final",
+  "title": "Final",
+  "subtitle": "ClickUp kartından merge sonrası temizliğe tam akış",
+  "logicTitle": "Tüm Git akışını gerçek bir ekip görevi gibi baştan sona uygula",
+  "logicExplanation": "Bu finalde tek bir görev kartını baştan sona tamamlıyorsun: pratik repoda kurala uygun dal aç, kurallı iki commit at, çakışmayı çöz, Pull Request aç, merge sonrası yerel dalı sil ve `{{BASE_BRANCH}}` dalını güncelle. Tüm aşamalar yalnızca pratik repo (`{{PRACTICE_REPO}}`) üzerinde yapılır.",
+  "diagramId": "final-workflow",
+  "missionTicket": {
+    "id": "CU-999",
+    "title": "Pratik repoda final görev akışını baştan sona tamamla",
+    "statusLabel": "Final Görev Kartı",
+    "targetRepoNote": "Yalnızca pratik depo (`{{PRACTICE_REPO}}`) üzerinde çalışılır.",
+    "acceptanceCriteria": [
+      "`feature/CU-999-<kisa-ad>` kuralına uygun yeni görev dalı açıldı",
+      "Ekip kuralına uygun (`feat|fix|...`, küçük harf, noktasız) en az 2 commit atıldı",
+      "Karşılaşılan merge çakışması işaretçiler kalmadan çözüldü",
+      "`{{BASE_BRANCH}}` hedefine Pull Request açıldı",
+      "Merge sonrası `{{BASE_BRANCH}}` güncellendi ve yerel görev dalı silindi"
+    ]
+  },
+  "commands": [
+    {
+      "command": "git switch -c feature/CU-999-<ad>",
+      "whatItDoes": "Güncel `{{BASE_BRANCH}}` üzerinden final görev dalını açar.",
+      "whyItWorks": "Görevi temiz bir başlangıç noktasından izole biçimde geliştirmeni sağlar.",
+      "copyable": "git switch {{BASE_BRANCH}}\ngit pull origin {{BASE_BRANCH}}\ngit switch -c feature/CU-999-final"
+    },
+    {
+      "command": "git branch -d <dal-adi>",
+      "whatItDoes": "Merge edilmiş yerel görev dalını güvenle siler.",
+      "whyItWorks": "Büyük `-D` yerine küçük `-d` kullanmak, henüz birleştirilmemiş bir dalı yanlışlıkla silmeni engeller.",
+      "copyable": "git switch {{BASE_BRANCH}}\ngit pull origin {{BASE_BRANCH}}\ngit branch -d feature/CU-999-final"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "l7-branch-and-two-commits",
+      "type": "paste",
+      "title": "1. Adım — Dal aç ve ekip kuralına uygun 2 commit at",
+      "description": "Pratik repoda (`{{PRACTICE_REPO}}`) güncel `{{BASE_BRANCH}}` üzerinden `feature/CU-999-<kisa-ad>` dalını aç. Ekip mesaj kuralına uygun (`feat|fix|docs|chore: ...`, küçük harfle başlar, sonda nokta yok) 2 ayrı commit at ve `git log -n 2 --oneline` çıktısını yapıştır.",
+      "commandToRun": "git switch {{BASE_BRANCH}}\ngit pull origin {{BASE_BRANCH}}\ngit switch -c feature/CU-999-final\necho adim-1 > final-not.txt\ngit add final-not.txt\ngit commit -m \"feat: final not dosyasi eklendi\"\necho adim-2 >> final-not.txt\ngit add final-not.txt\ngit commit -m \"docs: ikinci final satiri eklendi\"\ngit log -n 2 --oneline",
+      "validatorId": "git-log-oneline",
+      "validatorParams": {
+        "minLines": 2,
+        "enforceConvention": true
+      },
+      "placeholder": "Örnek:\n9f8e7d6 (HEAD -> feature/CU-999-final) docs: ikinci final satiri eklendi\n1a2b3c4 feat: final not dosyasi eklendi",
+      "hint": "Her iki commit mesajı da `feat:` / `fix:` / `docs:` gibi geçerli bir türle başlamalı, açıklama küçük harfle başlamalı ve sonunda nokta olmamalı.",
+      "solution": "Kurala uygun 2 commit attıktan sonra `git log -n 2 --oneline` komutunun 2 satırlık çıktısını yapıştır."
+    },
+    {
+      "id": "l7-resolve-conflict",
+      "type": "paste",
+      "title": "2. Adım — Çakışmayı çöz",
+      "description": "Pratik repodaki çakışma dalını (veya `{{BASE_BRANCH}}` güncellemesini) görev dalına birleştirirken oluşan çakışmayı çöz. Tüm `<<<<<<<`, `=======`, `>>>>>>>` işaretlerini temizledikten sonra çözülmüş dosyanın içeriğini yapıştır ve çözüm commit’ini at.",
+      "commandToRun": "git fetch origin\ngit merge origin/senaryo/cakisma-b",
+      "validatorId": "conflict-resolved",
+      "placeholder": "Çakışma işaretleri temizlenmiş dosyanın içeriğini buraya yapıştır...",
+      "hint": "Çakışma oluşan dosyada yalnızca kalmasını istediğin satırları bırak; üç işaretçi satırından hiçbiri kalmamalı.",
+      "solution": "İşaretçileri (`<<<<<<<`, `=======`, `>>>>>>>`) tamamen sildiğin dosyanın içeriğini yapıştır, ardından `git add .` ve `git commit` ile birleştirmeyi tamamla."
+    },
+    {
+      "id": "l7-open-final-pr",
+      "type": "github",
+      "title": "3. Adım — Final PR’ını aç",
+      "description": "Görev dalını pratik repoya (`{{PRACTICE_REPO}}`) push et ve GitHub üzerinden `{{BASE_BRANCH}}` hedefine Pull Request aç. Ardından GitHub kullanıcı adınla kontrol et.",
+      "commandToRun": "git push -u origin feature/CU-999-final",
+      "checkType": "pr",
+      "branchPattern": "^feature/CU-[A-Za-z0-9]+-[a-z0-9-]+$",
+      "hint": "Dalı push ettikten sonra GitHub’da pratik repoya girip `{{BASE_BRANCH}}` hedefine PR açtığından emin ol.",
+      "solution": "Pratik repoda kurala uygun dalından açılmış PR bulunmalı; kullanıcı adını girip \"Kontrol Et\" düğmesine bas."
+    },
+    {
+      "id": "l7-cleanup-branch-update-main",
+      "type": "paste",
+      "title": "4. Adım — Merge sonrası dalı sil ve `{{BASE_BRANCH}}` dalını güncelle",
+      "description": "PR birleştirildikten sonra `{{BASE_BRANCH}}` dalına geç, `git pull origin {{BASE_BRANCH}}` ile yerel ana dalını güncelle ve `git branch -d feature/CU-999-<kisa-ad>` ile görev dalını sil. Dal silme komutunun çıktısını yapıştır.",
+      "commandToRun": "git switch {{BASE_BRANCH}}\ngit pull origin {{BASE_BRANCH}}\ngit branch -d feature/CU-999-final",
+      "validatorId": "git-branch-deleted",
+      "placeholder": "Örnek:\nDeleted branch feature/CU-999-final (was 9f8e7d6).",
+      "hint": "Aktif olarak üzerinde bulunduğun dalı silemezsin; önce `git switch {{BASE_BRANCH}}` ile ana dala geç, sonra `git branch -d <dal-adi>` çalıştır.",
+      "solution": "`Deleted branch feature/CU-999-... (was <hash>).` satırını yapıştır. (Eğer squash merge sonrası `-d` uyarı verirse dalın birleştiğinden emin olduktan sonra `git branch -D <dal-adi>` aynı `Deleted branch ...` çıktısını üretir.)"
+    }
+  ],
+  "summaryPoints": [
+    "Gerçek ekip akışını baştan sona uyguladın: güncel ana daldan görev dalı → kurallı commit → çakışma çözümü → PR → merge sonrası temizlik.",
+    "Artık Squad 02’nin Git ve GitHub çalışma düzenine hazırsın!"
+  ],
+  "badgeId": "final-finisher",
+  "isFinal": true
+}

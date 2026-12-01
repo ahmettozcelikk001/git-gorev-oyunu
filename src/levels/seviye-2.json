@@ -1,0 +1,90 @@
+{
+  "id": 2,
+  "slug": "dallar",
+  "title": "Dallar",
+  "subtitle": "Dal mantığı, HEAD işareti ve birleştirme",
+  "logicTitle": "Dal bir commit’i gösteren etikettir; kopya klasör değildir",
+  "logicExplanation": "Git’te yeni dal açtığında dosyaların kopyalanmaz; yalnızca mevcut commit’in üstüne hafif bir etiket yapıştırılır. `HEAD` ise o an hangi dalın (etiketin) üzerinde çalıştığını gösteren işarettir. Yeni commit attıkça aktif dalın etiketi bir adım ileri kayar, diğer dallar yerinde kalır.",
+  "diagramId": "branches-head",
+  "commands": [
+    {
+      "command": "git switch -c <dal-adi>",
+      "whatItDoes": "Yeni bir dal oluşturur ve `HEAD` işaretini hemen o dala taşır.",
+      "whyItWorks": "Ana dalı (`{{BASE_BRANCH}}`) bozmadan yeni özelliğini izole bir çalışma hattında geliştirmeni sağlar.",
+      "copyable": "git switch -c feature/CU-000-deneme"
+    },
+    {
+      "command": "git branch",
+      "whatItDoes": "Yerel depodaki tüm dalları listeler ve aktif dalın başında `*` gösterir.",
+      "whyItWorks": "Commit atmadan önce doğru dalda (`HEAD`) olup olmadığını hızlıca kontrol etmeni sağlar.",
+      "copyable": "git branch"
+    },
+    {
+      "command": "git switch <dal-adi>",
+      "whatItDoes": "Var olan başka bir dala geçer ve çalışma dizinini o daldaki commit’e günceller.",
+      "whyItWorks": "Farklı görevler veya ana dal arasında saniyeler içinde geçiş yapmanı sağlar.",
+      "copyable": "git switch {{BASE_BRANCH}}"
+    },
+    {
+      "command": "git merge <dal-adi>",
+      "whatItDoes": "Belirtilen daldaki yeni commit’leri şu an bulunduğun dala birleştirir.",
+      "whyItWorks": "İzole geliştirdiğin özelliği test ettikten sonra ana hatta güvenle dahil etmeni sağlar.",
+      "copyable": "git merge feature/CU-000-deneme"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "l2-create-branch",
+      "type": "paste",
+      "title": "Kurala uygun görev dalı aç",
+      "description": "Seviye 1’de açtığın pratik klasörde `git switch -c feature/CU-000-deneme` komutunu çalıştır. Ardından `git branch` komutunu çalıştırıp çıktıyı yapıştır.",
+      "commandToRun": "git switch -c feature/CU-000-deneme\ngit branch",
+      "validatorId": "git-branch",
+      "placeholder": "Örnek:\n* feature/CU-000-deneme\n  main",
+      "hint": "Eğer eski bir Git sürümü `switch` komutunu tanımazsa `git checkout -b feature/CU-000-deneme` de aynı işi yapar.",
+      "solution": "Pratik depo klasöründe `git switch -c feature/CU-000-deneme` çalıştırıp `git branch` çıktısını yapıştır. Dal adının `feature/CU-<kimlik>-<kisa-ad>` biçiminde olması gerekir."
+    },
+    {
+      "id": "l2-branch-commit-merge",
+      "type": "paste",
+      "title": "Dalda commit at ve ana dalla birleştir",
+      "description": "`feature/CU-000-deneme` dalındayken bir dosyada değişiklik yapıp yeni bir commit at. Sonra `{{BASE_BRANCH}}` dalına dön (sende `master` ise `master`), `git merge feature/CU-000-deneme` çalıştır ve `git log --oneline` çıktısını yapıştır.",
+      "commandToRun": "echo dal-degisikligi >> not.txt\ngit add not.txt\ngit commit -m \"dalda yeni satir eklendi\"\ngit switch {{BASE_BRANCH}}\ngit merge feature/CU-000-deneme\ngit log --oneline",
+      "validatorId": "git-log-oneline",
+      "validatorParams": {
+        "minLines": 2
+      },
+      "placeholder": "Örnek:\nc3d4e5f (HEAD -> main, feature/CU-000-deneme) dalda yeni satir eklendi\n9f8e7d6 ikinci satir eklendi\n1a2b3c4 ilk dosya eklendi",
+      "hint": "Ana dalın adını `git branch` ile görebilirsin (`main` veya `master`). Önce ana dala geçip (`git switch main`), sonra `git merge feature/CU-000-deneme` çalıştırmalısın.",
+      "solution": "Görev dalında en az bir yeni commit attıktan sonra ana dala dönüp `git merge feature/CU-000-deneme` çalıştır. Ardından `git log --oneline` çıktısında en az 2 commit satırı görünmelidir."
+    },
+    {
+      "id": "l2-quiz-what-is-branch",
+      "type": "quiz",
+      "title": "Quiz: Dal (branch) nedir?",
+      "description": "Git’in dalları arka planda nasıl tuttuğunu seç.",
+      "question": "Git’te yeni bir dal (branch) açtığında gerçekte ne oluşur?",
+      "options": [
+        "Projedeki tüm dosyaların yeni bir klasöre tam kopyası alınır",
+        "Belirli bir commit’i gösteren hafif bir etiket (işaretçi) oluşur",
+        "GitHub üzerinde otomatik olarak yeni bir depo açılır",
+        "Eski commit geçmişi sıfırlanır ve temiz bir geçmiş başlar"
+      ],
+      "correctIndex": 1,
+      "wrongFeedback": [
+        "Git dosyaları yeni bir klasöre kopyalamaz; bu yüzden dal açmak milisaniyeler sürer.",
+        "",
+        "Dal açmak tamamen yerel bir işlemdir; `git push` yapmadan GitHub’a gitmez.",
+        "Yeni dal mevcut commit geçmişini korur ve o noktadan dallanır."
+      ],
+      "explanation": "Doğru! Dal, yalnızca bir commit’i gösteren hafif bir etikettir; `HEAD` de hangi dalda olduğunu işaretler.",
+      "hint": "Anlatım kartındaki ilk cümleyi hatırla: dal bir kopya klasör değildir.",
+      "solution": "Doğru şık: \"Belirli bir commit’i gösteren hafif bir etiket (işaretçi) oluşur\"."
+    }
+  ],
+  "summaryPoints": [
+    "Dal (branch), dosyaların kopyası değil; bir commit’i gösteren hafif bir etikettir.",
+    "`HEAD`, şu an hangi dalda çalıştığını gösterir; yeni commit attıkça aktif dal ileri kayar.",
+    "`git switch -c` ile yeni dal açılır, `git switch` ile dal değiştirilir, `git merge` ile dallar birleştirilir."
+  ]
+}

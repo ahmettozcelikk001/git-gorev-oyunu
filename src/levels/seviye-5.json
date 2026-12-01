@@ -1,0 +1,91 @@
+{
+  "id": 5,
+  "slug": "cakisma",
+  "title": "Çakışma",
+  "subtitle": "Merge conflict okuma, çözme ve doğrulama",
+  "logicTitle": "Çakışma hata değil, insan kararı bekleyen normal bir durumdur",
+  "logicExplanation": "İki farklı dal aynı dosyanın aynı satırlarını değiştirdiğinde Git hangisinin doğru olduğunu tahmin etmez; senin yerine yanlış kod seçmektense dosyaya `<<<<<<<`, `=======` ve `>>>>>>>` işaretlerini koyup durur. Sen doğru satırları seçip işaretleri temizlersin, ardından `git add` ve `git commit` ile birleştirmeyi tamamlarsın.",
+  "diagramId": "merge-conflict",
+  "commands": [
+    {
+      "command": "git fetch origin",
+      "whatItDoes": "Pratik repoda çakışma egzersizi için hazırlanmış uzak dalları bilgisayarına indirir.",
+      "whyItWorks": "Uzak dalları birleştirmeden önce yerel Git’in bu dallardan haberdar olmasını sağlar.",
+      "copyable": "git fetch origin"
+    },
+    {
+      "command": "git merge <diger-dal>",
+      "whatItDoes": "Diğer daldaki değişiklikleri bulunduğun dalla birleştirmeyi dener; aynı satır çakışırsa dosyayı işaretleyip durur.",
+      "whyItWorks": "Çakışma sırasında hiçbir kod kaybolmaz; iki tarafın da versiyonu dosya içinde yan yana gösterilir.",
+      "copyable": "git merge origin/senaryo/cakisma-b"
+    },
+    {
+      "command": "git add <cozulen-dosya> && git commit",
+      "whatItDoes": "Çakışma işaretlerini sildikten sonra dosyanın çözüldüğünü Git’e bildirir ve merge commit’ini tamamlar.",
+      "whyItWorks": "`git add`, Git’e \"bu dosyadaki çakışmayı insan olarak çözdüm\" mesajını verir.",
+      "copyable": "git add .\ngit commit -m \"fix: birlestirme cakismasi cozuldu\""
+    },
+    {
+      "command": "git log --oneline --graph",
+      "whatItDoes": "Commit geçmişini dallanma ve birleşme çizgileriyle birlikte görsel olarak gösterir.",
+      "whyItWorks": "İki dalın nerede ayrılıp nerede tek bir merge commit’inde birleştiğini gözünle görmeni sağlar.",
+      "copyable": "git log --oneline --graph -n 6"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "l5-resolve-conflict-file",
+      "type": "paste",
+      "title": "Çakışmayı çöz ve temizlenmiş dosyayı yapıştır",
+      "description": "Pratik repodaki (`{{PRACTICE_REPO}}`) hazır çakışma dallarını birleştir (veya kendi iki yerel dalında aynı satırı değiştirip birleştir). Çakışan dosyayı editöründe aç, doğru içeriği bırak, tüm `<<<<<<<`, `=======`, `>>>>>>>` işaretlerini sil ve çözülmüş dosyanın içeriğini buraya yapıştır.",
+      "commandToRun": "git fetch origin\ngit switch -c cakisma-calisma origin/senaryo/cakisma-a\ngit merge origin/senaryo/cakisma-b",
+      "validatorId": "conflict-resolved",
+      "placeholder": "Çakışma işaretleri temizlenmiş dosyanın içeriğini buraya yapıştır...",
+      "hint": "Dosyada `<<<<<<< HEAD` ile `=======` arası senin dalın, `=======` ile `>>>>>>>` arası gelen daldır. İstediğin sonucu bırakıp üç işaret satırını mutlaka sil.",
+      "solution": "Çakışma oluşan dosyadan `<<<<<<<`, `=======` ve `>>>>>>>` satırlarının tamamını kaldırıp temizlenmiş dosya metnini yapıştır."
+    },
+    {
+      "id": "l5-graph-log",
+      "type": "paste",
+      "title": "Birleştirmeyi tamamla ve grafik geçmişi göster",
+      "description": "Çözdüğün dosyayı `git add` ile staging’e al, `git commit` ile merge işlemini tamamla. Ardından `git log --oneline --graph` komutunu çalıştırıp çıktısını yapıştır.",
+      "commandToRun": "git add .\ngit commit -m \"fix: cakisma cozuldu\"\ngit log --oneline --graph -n 6",
+      "validatorId": "git-log-graph",
+      "validatorParams": {
+        "minLines": 2
+      },
+      "placeholder": "Örnek:\n*   a1b2c3d (HEAD -> cakisma-calisma) fix: cakisma cozuldu\n|\\\n| * 9f8e7d6 feat: b dalinda satir degisti\n* | 4e5f6a7 feat: a dalinda satir degisti\n|/\n* 1a2b3c4 ilk commit",
+      "hint": "Çıktıda sol tarafta `*`, `|`, `\\` veya `/` işaretlerinin görünmesi için `--graph` seçeneğini mutlaka ekle.",
+      "solution": "Çakışmayı `git add .` ve `git commit` ile bitirdikten sonra `git log --oneline --graph` çıktısını (en az 2 commit içeren) yapıştır."
+    },
+    {
+      "id": "l5-quiz-conflict-mindset",
+      "type": "quiz",
+      "title": "Quiz: Merge çakışması çıktığında doğru yaklaşım nedir?",
+      "description": "Çakışma anında izlenmesi gereken sağlıklı adımı seç.",
+      "question": "`git merge` sırasında çakışma (conflict) uyarısı aldığında ne yapmalısın?",
+      "options": [
+        "Depoyu silip GitHub’dan sıfırdan yeniden klonlamak",
+        "Çakışan dosyayı açıp iki değişikliği incelemek, doğru hali bırakıp işaretleri temizledikten sonra `git add` ve `git commit` yapmak",
+        "İşaretçileri (`<<<<<<<`, `=======`, `>>>>>>>`) dosyada bırakıp doğrudan `git push --force` yapmak",
+        "Hemen `git init` çalıştırıp geçmişi sıfırlamak"
+      ],
+      "correctIndex": 1,
+      "wrongFeedback": [
+        "Depoyu silmek çakışmayı çözmez ve kendi emeğini kaybetmene yol açabilir; çakışma normal bir durumdur.",
+        "",
+        "İşaretçiler dosyada kalırsa kod derlenmez ve bozulur; `--force` ise ekip geçmişine zarar verir.",
+        "`git init` var olan bir çakışmayı çözmek için kullanılmaz."
+      ],
+      "explanation": "Doğru! Çakışma bir hata değildir; Git kararı sana bırakır. İki tarafı okuyup doğru kodu seçmek, işaretçileri silmek ve `git add` + `git commit` ile tamamlamak yeterlidir.",
+      "hint": "Çakışma anında kararın Git’te değil insanda olduğunu hatırla.",
+      "solution": "Doğru şık: \"Çakışan dosyayı açıp iki değişikliği incelemek, doğru hali bırakıp işaretleri temizledikten sonra `git add` ve `git commit` yapmak\"."
+    }
+  ],
+  "summaryPoints": [
+    "Merge çakışması hata değil, aynı satıra yapılan iki değişiklik arasında insan kararı bekleyen normal bir durumdur.",
+    "`<<<<<<<`, `=======`, `>>>>>>>` işaretçilerinin tamamı silinmeden dosya temiz sayılmaz.",
+    "Çözüm sonrası `git add` + `git commit` ile birleştirme tamamlanır ve `git log --oneline --graph` ile görsel olarak doğrulanır."
+  ],
+  "badgeId": "conflict-solver"
+}
